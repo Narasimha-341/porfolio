@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Narasimha Raja — Software Developer (Fresher) Portfolio</title>
+  <meta name="description" content="Modern, responsive software developer portfolio template with 3D hero scene, CSS 3D cards and micro-interactions. Replace text & projects with your own." />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <!-- three.js CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
+  <style>
+    :root{
+      --bg:#0f1724; /* deep navy */
+      --card:#0b1220;
+      --muted:#94a3b8;
+      --accent:#7c3aed; /* purple */
+      --glass: rgba(255,255,255,0.04);
+      --glass-2: rgba(255,255,255,0.02);
+      --radius:16px;
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;}
+    body{
+      margin:0;
+      background: radial-gradient(1200px 600px at 10% 10%, rgba(124,58,237,0.08), transparent),
+                  radial-gradient(900px 400px at 90% 80%, rgba(14,165,233,0.03), transparent),
+                  var(--bg);
+      color:#e6eef8;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      line-height:1.45;
+      overflow-x:hidden;
+    }
+    .container{max-width:1100px;margin:0 auto;padding:36px 24px}
+    header{display:flex;align-items:center;justify-content:space-between;gap:20px}
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo{
+      width:56px;height:56px;border-radius:12px;display:grid;place-items:center;font-weight:800;
+      background: linear-gradient(135deg,var(--accent), #06b6d4 120%);
+      color:white;box-shadow: 0 8px 30px rgba(7,10,20,0.6);
+      transform: translateZ(0); /* helps with 3D rendering */
+    }
+    nav{display:flex;gap:14px;align-items:center}
+    nav a{color:var(--muted);text-decoration:none;padding:8px 12px;border-radius:8px;font-weight:600}
+    nav a.cta{background:linear-gradient(90deg,var(--accent),#06b6d4);color:white}
+    /* hero */
+    .hero{display:grid;grid-template-columns:1fr 480px;gap:28px;align-items:center;margin-top:38px}
+    .hero-left h1{font-size:clamp(28px,6vw,44px);margin:0 0 12px 0}
+    .sub{color:var(--muted);margin-bottom:18px}
+    .hero-left .badges{display:flex;gap:10px;flex-wrap:wrap}
+    .badge{background:var(--glass);backdrop-filter: blur(6px);padding:8px 10px;border-radius:999px;font-weight:700;color:var(--muted);border:1px solid rgba(255,255,255,0.03)}
+    .cta-group{display:flex;gap:12px;margin-top:20px}
+    .btn{padding:12px 16px;border-radius:12px;border:none;cursor:pointer;font-weight:700}
+    .btn-primary{background:linear-gradient(90deg,var(--accent),#06b6d4);color:#081226}
+    .btn-ghost{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--muted)}
+    /* 3D canvas container */
+    .scene-wrap{width:100%;height:420px;border-radius:18px;background:linear-gradient(180deg,var(--glass),transparent);box-shadow: 0 20px 50px rgba(2,6,23,0.6);overflow:hidden;border:1px solid rgba(255,255,255,0.03);position:relative}
+    canvas{display:block}
+    /* skills */
+    .skills{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
+    .skill{background:var(--glass-2);padding:10px 12px;border-radius:10px;font-weight:600;color:var(--muted);border:1px solid rgba(255,255,255,0.02)}
+    /* sections */
+    section{margin-top:48px}
+    h2{margin:0 0 18px 0}
+    .projects{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+    .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent); padding:18px;border-radius:14px;border:1px solid rgba(255,255,255,0.03);backdrop-filter: blur(6px);transform-style:preserve-3d;transition:transform .35s cubic-bezier(.2,.9,.3,1), box-shadow .35s}
+    .card:hover{transform: translateY(-10px) rotateX(6deg) rotateY(-4deg);box-shadow: 0 30px 60px rgba(2,6,23,0.6)}
+    .project-thumb{height:160px;border-radius:10px;margin-bottom:12px;overflow:hidden;display:grid;place-items:center;background:linear-gradient(135deg, rgba(124,58,237,0.12), rgba(6,182,212,0.06))}
+    .project-thumb img{width:100%;height:100%;object-fit:cover}
+    .tag{display:inline-block;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,0.03);font-weight:700;color:var(--muted);border:1px solid rgba(255,255,255,0.02);margin-right:8px}
+    /* contact */
+    .contact-card{display:grid;grid-template-columns:1fr 300px;gap:18px;align-items:start}
+    .contact-form input,.contact-form textarea{width:100%;padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.03);background:transparent;color:inherit}
+    .contact-form textarea{min-height:120px}
+    /* footer */
+    footer{margin-top:56px;padding:28px 0;color:var(--muted);text-align:center}
+    /* responsiveness */
+    @media (max-width:980px){
+      .hero{grid-template-columns:1fr;}
+      .scene-wrap{height:360px}
+      .contact-card{grid-template-columns:1fr}
+    }
+    @media (max-width:520px){
+      .scene-wrap{height:300px}
+      nav{display:none}
+    }
+    /* subtle floating */
+    .floating{animation:floaty 6s ease-in-out infinite}
+    @keyframes floaty{0%{transform:translateY(0)}50%{transform:translateY(-8px)}100%{transform:translateY(0)}}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo">NR</div>
+        <div>
+          <div style="font-weight:800">Narasimha Raja</div>
+          <div style="font-size:13px;color:var(--muted)">Software Developer — Fresher</div>
+        </div>
+      </div>
+      <nav>
+        <a href="#projects">Projects</a>
+        <a href="#skills">Skills</a>
+        <a href="#contact" class="cta">Contact</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-left">
+          <h1>Hi — I'm <span style="background:linear-gradient(90deg,var(--accent),#06b6d4);-webkit-background-clip:text;background-clip:text;color:transparent;">Narasimha</span>, a software developer building intuitive web apps</h1>
+          <p class="sub">Fresh graduate with practical experience in Java, HTML/CSS, JavaScript, and a strong foundation in algorithms & problem solving. Seeking entry-level roles where I can grow and contribute.</p>
+          <div class="badges">
+            <div class="badge">Java • Core</div>
+            <div class="badge">JavaScript • DOM</div>
+            <div class="badge">React (Learning)</div>
+            <div class="badge">SQL • MySQL</div>
+          </div>
+
+          <div class="cta-group">
+            <button class="btn btn-primary" onclick="window.location='#contact'">Hire Me</button>
+            <a href="#projects" class="btn btn-ghost">See Projects</a>
+          </div>
+
+          <div class="skills" style="margin-top:18px">
+            <div class="skill">Problem Solving</div>
+            <div class="skill">Team Player</div>
+            <div class="skill">AutoCAD (Past)</div>
+            <div class="skill">Photo/Video Editing</div>
+          </div>
+        </div>
+
+        <div class="scene-wrap floating" id="scene">
+          <!-- three.js canvas will be injected here -->
+        </div>
+      </section>
+
+      <section id="projects">
+        <h2>Selected Projects</h2>
+        <div class="projects">
+          <article class="card">
+            <div class="project-thumb">
+              <canvas class="thumb-canvas" width="800" height="400"></canvas>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div style="font-weight:800">Expense Tracker (Automation)</div>
+              <div class="tag">Java • Sheets</div>
+            </div>
+            <p style="color:var(--muted);margin-top:8px">Built an expense tracker with automated reports and CSV import. Implemented data analysis scripts to summarize monthly spends.</p>
+            <div style="margin-top:12px;display:flex;gap:10px">
+              <button class="btn btn-ghost">Live</button>
+              <button class="btn btn-ghost">Code</button>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="project-thumb">
+              <div style="width:100%;padding:14px;text-align:center;color:var(--muted)">360° Product Viewer</div>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div style="font-weight:800">360° Product Viewer</div>
+              <div class="tag">HTML/CSS/JS</div>
+            </div>
+            <p style="color:var(--muted);margin-top:8px">Interactive product viewer using sprite sheets and smooth inertia controls for a realistic feel.</p>
+            <div style="margin-top:12px;display:flex;gap:10px">
+              <button class="btn btn-ghost">Demo</button>
+              <button class="btn btn-ghost">Code</button>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="project-thumb">
+              <div style="width:100%;padding:14px;text-align:center;color:var(--muted)">Chatbot API</div>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div style="font-weight:800">Support Chatbot (Basic)</div>
+              <div class="tag">Node • API</div>
+            </div>
+            <p style="color:var(--muted);margin-top:8px">Built a simple rule-based chatbot API for common customer queries and FAQ automation.</p>
+            <div style="margin-top:12px;display:flex;gap:10px">
+              <button class="btn btn-ghost">Demo</button>
+              <button class="btn btn-ghost">Code</button>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section id="skills">
+        <h2>Skills & Tools</h2>
+        <div style="display:flex;gap:18px;flex-wrap:wrap">
+          <div class="card" style="min-width:260px;">
+            <div style="font-weight:800">Frontend</div>
+            <p style="color:var(--muted);margin-top:8px">HTML, CSS, JavaScript (DOM), Responsive Design, Basic React</p>
+          </div>
+          <div class="card" style="min-width:260px;">
+            <div style="font-weight:800">Backend & DB</div>
+            <p style="color:var(--muted);margin-top:8px">Java (Core), Node.js (Basics), MySQL</p>
+          </div>
+          <div class="card" style="min-width:260px;">
+            <div style="font-weight:800">Tools</div>
+            <p style="color:var(--muted);margin-top:8px">Git, VS Code, Eclipse, Postman, Google Sheets</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="contact">
+        <h2>Contact</h2>
+        <div class="contact-card">
+          <div class="card contact-form">
+            <div style="font-weight:800;margin-bottom:8px">Get in touch</div>
+            <input placeholder="Your name" id="name" />
+            <input placeholder="Email" id="email" style="margin-top:8px" />
+            <textarea placeholder="Message" id="message" style="margin-top:8px"></textarea>
+            <div style="margin-top:10px;display:flex;gap:10px">
+              <button class="btn btn-primary" onclick="sendMessage()">Send</button>
+              <button class="btn btn-ghost" onclick="downloadResume()">Download Resume</button>
+            </div>
+          </div>
+
+          <div class="card" style="display:flex;flex-direction:column;gap:12px;align-items:flex-start">
+            <div style="font-weight:800">Quick Info</div>
+            <div style="color:var(--muted)">Location: Kadapa, Andhra Pradesh, India</div>
+            <div style="color:var(--muted)">Phone: +91 9XXXXXXXXX (replace)</div>
+            <div style="color:var(--muted)">Email: your.email@example.com</div>
+          </div>
+        </div>
+      </section>
+
+      <footer>
+        © <span id="year"></span> Narasimha Raja — Built with ❤️ • Template
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    // fill copyright year
+    document.getElementById('year').innerText = new Date().getFullYear();
+
+    // Simple contact handler (placeholder)
+    function sendMessage(){
+      const name = document.getElementById('name').value || 'Friend';
+      alert('Thanks '+name+" — message received (demo). Replace this with real form handling/Email API.");
+    }
+    function downloadResume(){
+      // You can replace this with an actual resume file link
+      // Replace with real resume download URL (PDF)
+const resumeUrl = 'https://drive.google.com/file/d/1wHDjjqGh6l7uzKsDb3u9QV0kXHUN0LLw/view?usp=drive_link';
+const a = document.createElement('a');
+a.href = resumeUrl;
+a.download = 'Narasimha_Raja_Resume.pdf';
+a.click(); a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    // ---------- THREE.JS 3D HERO ----------
+    (function(){
+      const wrap = document.getElementById('scene');
+      const width = wrap.clientWidth;
+      const height = wrap.clientHeight;
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(45, width/height, 0.1, 1000);
+      camera.position.z = 50;
+
+      const renderer = new THREE.WebGLRenderer({antialias:true, alpha:true});
+      renderer.setSize(width, height);
+      renderer.setPixelRatio(window.devicePixelRatio ? window.devicePixelRatio : 1);
+      wrap.appendChild(renderer.domElement);
+
+      // lights
+      const ambient = new THREE.HemisphereLight(0xffffff, 0x444444, 0.6);
+      scene.add(ambient);
+      const pd = new THREE.PointLight(0xffffff, 0.9);
+      pd.position.set(50,50,50);
+      scene.add(pd);
+
+      // create a torus knot with gradient material using shader-like phong
+      const geom = new THREE.TorusKnotGeometry(10,3,200,32);
+      const mat = new THREE.MeshStandardMaterial({
+        metalness:0.7,roughness:0.15,envMapIntensity:1
+      });
+
+      // add vertex colors by assigning based on position
+      const colors = [];
+      const pos = geom.attributes.position;
+      for(let i=0;i<pos.count;i++){
+        const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+        const v = (y+15)/30; // map y to 0-1
+        colors.push(0.4+0.6*v, 0.2+0.6*(1-v), 0.6*v);
+      }
+      geom.setAttribute('color', new THREE.Float32BufferAttribute(colors,3));
+      mat.vertexColors = true;
+
+      const mesh = new THREE.Mesh(geom, mat);
+      mesh.rotation.x = 0.7;
+      scene.add(mesh);
+
+      // subtle floating animation
+      let t=0;
+      const mouse = {x:0,y:0};
+      wrap.addEventListener('mousemove', (e)=>{
+        const rect = wrap.getBoundingClientRect();
+        mouse.x = (e.clientX - rect.left)/rect.width - 0.5;
+        mouse.y = (e.clientY - rect.top)/rect.height - 0.5;
+      });
+
+      function animate(){
+        requestAnimationFrame(animate);
+        t+=0.01;
+        mesh.rotation.z += 0.005;
+        mesh.rotation.y += 0.003;
+        mesh.position.x += (mouse.x*8 - mesh.position.x) * 0.04;
+        mesh.position.y += (-mouse.y*8 - mesh.position.y) * 0.04;
+        mesh.rotation.x = 0.6 + Math.sin(t)*0.08;
+        renderer.render(scene,camera);
+      }
+      animate();
+
+      // handle resize
+      window.addEventListener('resize', ()=>{
+        const w = wrap.clientWidth; const h = wrap.clientHeight;
+        camera.aspect = w/h; camera.updateProjectionMatrix(); renderer.setSize(w,h);
+      });
+
+    })();
+
+    // small canvas thumbnails animation (decorative)
+    (function(){
+      const c = document.querySelector('.thumb-canvas');
+      if(!c) return;
+      const ctx = c.getContext('2d');
+      let w=c.width, h=c.height; function loop(){
+        ctx.clearRect(0,0,w,h);
+        const cx = w/2, cy=h/2; const time = Date.now()/600;
+        for(let i=0;i<6;i++){
+          ctx.beginPath(); ctx.globalAlpha = 0.06 + i*0.06;
+          ctx.ellipse(cx+Math.sin(time+i)*40, cy+Math.cos(time+i)*20, 160- i*18, 60+i*6, 0, 0, Math.PI*2);
+          ctx.fillStyle = 'rgba(124,58,237,1)'; ctx.fill();
+        }
+        requestAnimationFrame(loop);
+      }
+      loop();
+    })();
+  </script>
+</body>
+</html>
